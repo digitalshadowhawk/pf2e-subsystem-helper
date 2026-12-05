@@ -2,10 +2,10 @@
   "id": "pf2e-subsystem-helper",
   "title": "PF2e Subsystem Helper",
   "description": "Research, Influence, Reputation, Chases, Infiltration, Victory Points, and Hacking subsystems for PF2e and SF2e.",
-  "version": "1.5.0",
+  "version": "0.0.0",
   "compatibility": {
     "minimum": "14",
-    "verified": "14"
+    "verified": "14.371"
   },
   "authors": [
     {
@@ -20,11 +20,13 @@
       {
         "id": "pf2e",
         "type": "system",
+        "manifest": "https://raw.githubusercontent.com/foundryvtt/pf2e/master/system.pf2e.json",
         "compatibility": {}
       },
       {
         "id": "sf2e",
         "type": "system",
+        "manifest": "https://raw.githubusercontent.com/foundryvtt/pf2e/master/system.sf2e.json",
         "compatibility": {}
       }
     ]
@@ -32,6 +34,7 @@
   "esmodules": [
     "src/pf2e-subsystem-helper.mjs"
   ],
+  "scripts": [],
   "styles": [
     "styles/pf2e-subsystem-helper.css",
     "styles/subsystem-sheets.css",
@@ -45,11 +48,12 @@
       "path": "languages/en.json"
     }
   ],
-  "url": "#{URL}#",
-  "manifest": "#{MANIFEST}#",
-  "download": "#{DOWNLOAD}#",
+  "url": "https://github.com/digitalshadowhawk/pf2e-subsystem-helper",
+  "manifest": "https://github.com/digitalshadowhawk/pf2e-subsystem-helper/releases/latest/download/module.json",
+  "download": "https://github.com/digitalshadowhawk/pf2e-subsystem-helper/releases/latest/download/module.zip",
   "license": "LICENSE",
   "readme": "README.md",
+  "packs": [],
   "media": [
     {
       "type": "icon",
