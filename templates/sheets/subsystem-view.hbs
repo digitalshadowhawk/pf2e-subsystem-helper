@@ -305,6 +305,7 @@
                     {{#if g.adjustment}}<span class="dc-adjustment">DC {{g.adjustment}}</span>{{/if}}
                     {{#if g.cap}}<span class="cap">{{g.cap}}</span>{{/if}}
                 </header>
+                {{#if g.description}}<p class="category-description">{{{g.description}}}</p>{{/if}}
                 <ul>
                     {{#each g.checks as |c|}}
                     <li class="{{#if c.secret}}{{#if c.secret.revealed}}discovered{{else}}undiscovered{{/if}}{{/if}}">

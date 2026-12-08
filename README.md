@@ -47,7 +47,7 @@ A few rules apply everywhere:
 
 Background text...                            <-- notes
 
-**Gather Information (max 5)**               <-- check category, optional cap
+**Gather Information (max 5)** description    <-- check category, optional cap and/or description
 @Check[diplomacy|dc:20] Ask around town
 @Check[society|dc:18] Check the archives
 

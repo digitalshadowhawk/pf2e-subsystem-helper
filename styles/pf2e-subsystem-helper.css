@@ -309,6 +309,12 @@
   max-width: 20rem;
 }
 
+#subsystems-window .panel.active .category-description {
+  margin: 0 0 var(--spacer-2);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-13);
+}
+
 #subsystems-window .research-results {
   display: flex;
   flex-direction: column;

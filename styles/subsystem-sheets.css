@@ -308,6 +308,11 @@
   opacity: 0.55;
 }
 
+.subsystem-view .check-category .category-description {
+  margin: var(--spacer-2) 0 var(--spacer-4);
+  color: var(--color-text-secondary);
+}
+
 /* ==========================================================================
     Locations (reputation)
    ========================================================================== */

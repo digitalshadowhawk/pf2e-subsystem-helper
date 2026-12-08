@@ -206,6 +206,7 @@ export class PageBuilder extends HandlebarsApplicationMixin(ApplicationV2) {
         model.groups = (model.groups ?? []).map((g) => ({
             label: g.label ?? "",
             max: toNumber(g.max),
+            description: g.description ?? "",
             checks: (g.checks ?? []).map((c) => ({ ...c, dc: toNumber(c.dc) }))
         }));
         model.modifiers = model.modifiers ?? [];

@@ -297,3 +297,10 @@
 }
 
 .page-builder select.discovery { flex: 0 0 8.5rem; }
+
+/* ---------- Check group description ---------- */
+
+.page-builder .builder-card > input.group-description {
+  width: 100%;
+  font-style: italic;
+}

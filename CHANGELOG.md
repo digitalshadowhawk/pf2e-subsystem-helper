@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 New Features
 - added tooltips to tags for reputation locations
+- added descriptions to research check groups
 
 Improvements
 - Standardized repo layout and release workflow

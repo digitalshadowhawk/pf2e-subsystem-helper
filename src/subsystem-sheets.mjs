@@ -98,7 +98,7 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
      * @param {Function} [options.toThreshold]
      * @param {boolean} [options.collectLocations]
      */
-    static parse(html, fallbackName, { pattern, toThreshold = numericThreshold, collectLocations = false } = {}) {
+    static parse(html, fallbackName, { pattern, toThreshold = numericThreshold, collectLocations = false, groupDescriptions = false } = {}) {
         const template = document.createElement("template");
         template.innerHTML = html;
         const queue = [...template.content.children];
@@ -106,6 +106,7 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
 
         const thresholds = [];
         const groups = new Map();
+        const descriptions = new Map();
         const modifiers = [];
         const locations = [];
         const notes = [];
@@ -128,6 +129,23 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
             pendingLabel = null;
         };
         const sectionLabel = () => pendingLabel?.text || currentLabel || "";
+
+        const labelWithDescription = (el, leadIn) => {
+            const body = el.cloneNode(true);
+            body.querySelector("strong, b")?.remove();
+            let label = leadIn;
+            const first = document.createTreeWalker(body, NodeFilter.SHOW_TEXT).nextNode();
+            if (first) {
+                first.nodeValue = first.nodeValue.replace(/^\s*[:.\u2013\u2014-]?\s*/, "");
+                const cap = first.nodeValue.match(/^\(\s*max(?:imum)?\.?\s*(?:of\s+)?\d+(?:\s*points?)?\s*\)\s*[:.\u2013\u2014-]?\s*/i);
+                if (cap) {
+                    label = `${label} ${cap[0].replace(/\)[\s\S]*$/, ")")}`;
+                    first.nodeValue = first.nodeValue.slice(cap[0].length);
+                }
+            }
+            return { text: label, description: body.innerHTML.trim() };
+        };
+
         const isLocationSection = () => collectLocations && /location/i.test(sectionLabel());
 
         while (queue.length) {
@@ -184,6 +202,7 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
             const anchors = isText ? [...el.querySelectorAll("a.inline-check")] : [];
             if (anchors.length) {
                 const label = leadIn || sectionLabel();
+                if (!leadIn && pendingLabel?.description) descriptions.set(label, pendingLabel.description);
                 pendingLabel = null;
                 currentLabel = label;
                 if (!groups.has(label)) groups.set(label, new Map());
@@ -235,6 +254,13 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
                     });
                     continue;
                 }
+
+                if (groupDescriptions && leadIn && !secretOf.has(el)) {
+                    flushPending();
+                    currentLabel = null;
+                    pendingLabel = { el, ...labelWithDescription(el, leadIn) };
+                    continue;
+                }
             }
 
             if (secretOf.has(el)) {
@@ -260,6 +286,7 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
                     key: label ? label.slugify({ strict: true }) : `group-${i}`,
                     label,
                     max: capMatch ? Number(capMatch[1]) : null,
+                    description: descriptions.get(rawLabel) ?? "",
                     checks: [...checks.values()]
                 };
             }),
@@ -274,7 +301,7 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
 export class ResearchPageSheet extends SubsystemPageSheet {
     static SUBSYSTEM = "research";
     static BUILDABLE = true;
-    static PARSE_OPTIONS = { pattern: PATTERNS.research };
+    static PARSE_OPTIONS = { pattern: PATTERNS.research, groupDescriptions: true };
 
     /** @override */
     _prepareView(parsed, state) {

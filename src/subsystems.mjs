@@ -439,7 +439,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             const state = this.data.research.topics[topic.pageId] ?? { discovered: false, points: 0, categories: {} };
             const max = topic.thresholds.at(-1) ?? 0;
 
-            const details = await this.#pageDetails(page, { pattern: PATTERNS.research });
+            const details = await this.#pageDetails(page, { pattern: PATTERNS.research, groupDescriptions: true });
             const stored = state.categories ?? {};
             const checks = details.groups.map((g) => {
                 const sliderMax = g.max ?? max;

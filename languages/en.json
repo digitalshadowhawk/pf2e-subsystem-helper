@@ -335,6 +335,7 @@
 			"ResearchThresholdsHint": "What the PCs learn at each Research Point total. The highest is the topic's maximum.",
 			"Max": "Max",
 			"MaxHint": "Most points this category can contribute (leave blank for no cap)",
+			"GroupDescription": "Description (optional): shown under the group's name",
 			"VictoryNamePlaceholder": "Track name",
 			"VictoryGroupsHint": "Groups of checks that earn Victory Points. (Group label is optional)",
 			"VictoryUnit": "Victory Points",

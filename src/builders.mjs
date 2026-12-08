@@ -96,6 +96,7 @@ function groupsFromParsed(groups) {
     return groups.map((g) => ({
         label: g.label,
         max: g.max ?? null,
+        description: restoreChecks(g.description ?? ""),
         checks: g.checks.map((c) => {
             const raw = decodeURIComponent(c.html.match(/data-raw="([^"]*)"/)?.[1] ?? "");
             return { ...parseCheck(raw), label: restoreChecks(c.label), ...secretFields(c.secret) };
@@ -110,7 +111,8 @@ function groupsToHtml(groups, { withMax = false } = {}) {
         if (!checks.length) continue;
         let label = String(g.label ?? "").trim();
         if (withMax && Number.isFinite(g.max)) label = `${label} (max ${g.max})`.trim();
-        if (label) out.push(`<p><strong>${escapeHtml(label)}</strong></p>`);
+        const description = inlineHtml(g.description);
+        if (label) out.push(`<p><strong>${escapeHtml(label)}</strong>${description ? ` ${description}` : ""}</p>`);
         out.push(...wrapSecrets(checks.map((c) => ({ html: `<p>${checkToRaw(c)}</p>`, secret: c.secret, secretId: c.secretId }))));
     }
     return out;
@@ -151,12 +153,13 @@ function headerHtml(model) {
  * @param {RegExp} config.pattern
  * @param {string} config.unit
  * @param {boolean} [config.withMax]
+ * @param {boolean} [config.groupDescriptions]
  * @param {object} [config.context]
  */
-function numericBuilder({ template, pattern, unit, withMax = false, context = {}, blankPoints = 5 }) {
+function numericBuilder({ template, pattern, unit, withMax = false, groupDescriptions = false, context = {}, blankPoints = 5 }) {
     return {
         template,
-        context: () => ({ showMax: withMax, ...context }),
+        context: () => ({ showMax: withMax, showDescription: groupDescriptions, ...context }),
 
         blank: () => ({
             name: "",
@@ -173,7 +176,7 @@ function numericBuilder({ template, pattern, unit, withMax = false, context = {}
         },
 
         fromHtml(html, fallbackName) {
-            const parsed = parseRaw(html, fallbackName, { pattern });
+            const parsed = parseRaw(html, fallbackName, { pattern, groupDescriptions });
             return {
                 name: parsed.name,
                 headingLevel: headingLevel(html),
@@ -306,6 +309,7 @@ export const BUILDERS = {
         pattern: PATTERNS.research,
         unit: "Research Points",
         withMax: true,
+        groupDescriptions: true,
         blankPoints: 5,
         context: {
             namePlaceholder: "PF2E-SUBSYSTEM-HELPER.Builder.ResearchNamePlaceholder",

@@ -67,6 +67,7 @@
                             </div>
                         </div>
                     </div>
+                    {{#if group.description}}<p class="category-description">{{{group.description}}}</p>{{/if}}
                     {{#each group.checks as |check|}}
                     <div class="check">
                         {{{check.html}}}

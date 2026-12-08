@@ -25,7 +25,11 @@
                         aria-label="{{localize 'PF2E-SUBSYSTEM-HELPER.Builder.RemoveGroup'}}"></button>
                 </span>
             </header>
-
+            </header>
+            {{#if @root.showDescription}}
+            <input type="text" class="group-description" name="groups.{{gi}}.description" value="{{group.description}}"
+                placeholder="{{localize 'PF2E-SUBSYSTEM-HELPER.Builder.GroupDescription'}}">
+            {{/if}}
             {{#each group.checks as |check ci|}}
             <div class="builder-row check-row" data-row="check">
                 <select name="groups.{{gi}}.checks.{{ci}}.skill">
