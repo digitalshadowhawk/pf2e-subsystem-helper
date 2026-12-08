@@ -10,6 +10,7 @@ import { PageBuilder } from "./page-builder.mjs";
 import { BASTION_SETTING, bastionActive, bastionResearchTopics } from "./bastion.mjs";
 import { hasLocationKey } from "./location-meta.mjs";
 import { applyLocationFilters, emptyFilters, plainText, sortLocationRows } from "./location-filters.mjs";
+import { findTagsPage, isTagsPage, parseTagDefinitions, tagInfo } from "./tag-definitions.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -284,7 +285,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             research: textPages(this.journals.research).map((p) => parseTopic(p, PATTERNS.research)),
             bastion: bastionEnabled() ? bastionResearchTopics() : [],
             influence: textPages(this.journals.influence).map((p) => parseTopic(p, PATTERNS.influence)),
-            reputation: textPages(this.journals.reputation).map((p) => parseTopic(p, PATTERNS.reputation, tierThreshold)),
+            reputation: textPages(this.journals.reputation).filter((p) => !isTagsPage(p)).map((p) => parseTopic(p, PATTERNS.reputation, tierThreshold)),
             chases: textPages(this.journals.chases)
                 .map((p) => ({ pageId: p.id, ...parseChase(p.text.content ?? "", p.name) })),
             infiltration: textPages(this.journals.infiltration)
@@ -557,6 +558,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
         const isGM = game.user.isGM;
         const journal = this.journals.reputation;
         const span = REPUTATION.max - REPUTATION.min;
+        const definitions = parseTagDefinitions(findTagsPage(journal)?.text.content, { secrets: isGM });
         partContext.instructions = await enrich(_loc(`${prefix}.Instructions`));
 
         partContext.topics = await Promise.all(this.#visibleTopics("reputation").map(async (topic) => {
@@ -579,6 +581,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
                     discoveredTooltip: _loc(`${prefix}.Location.${discovered ? "Discovered" : "Undiscovered"}`),
                     // For the filters
                     tagData: l.tags.join("|"),
+                    tagInfo: tagInfo(l.tags, definitions),
                     search: [l.number, name, ...l.tags, topic.name].filter(Boolean).join(" ").toLowerCase()
                 };
             });
@@ -1344,7 +1347,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
         for (const [key, sheetClass] of Object.entries(SHEET_CLASSES)) {
             if (!availableSubsystems().includes(key)) continue;
             const uuid = submitData[key].journal;
-            if (uuid && uuid !== previousJournals[key]) await Subsystems.#assignSheet(uuid, sheetClass);
+            if (uuid && uuid !== previousJournals[key]) await Subsystems.#assignSheet(uuid, sheetClass, key === "reputation" ? isTagsPage : null);
         }
     }
 
@@ -1429,11 +1432,11 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
     /*  Helpers                                     */
     /* -------------------------------------------- */
 
-    static async #assignSheet(uuid, sheetClass) {
+    static async #assignSheet(uuid, sheetClass, skip = null) {
         const journal = fromUuidSync(uuid);
         if (!journal) return;
         const updates = journal.pages
-            .filter((p) => p.type === "text" && p.getFlag("core", "sheetClass") !== sheetClass)
+            .filter((p) => p.type === "text" && !skip?.(p) && p.getFlag("core", "sheetClass") !== sheetClass)
             .map((p) => ({ _id: p.id, "flags.core.sheetClass": sheetClass }));
         if (updates.length) await journal.updateEmbeddedDocuments("JournalEntryPage", updates);
     }

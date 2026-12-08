@@ -490,6 +490,12 @@
   color: var(--color-light-1);
 }
 
+:is(#subsystems-window, .subsystem-view) .location-tag.has-hint {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
 /* ---------- Reputation: filter bar ---------- */
 
 #subsystems-window [hidden] {

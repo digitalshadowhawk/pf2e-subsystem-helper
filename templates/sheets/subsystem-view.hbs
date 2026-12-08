@@ -366,7 +366,7 @@
                     <span class="location-meta">
                         {{#if (ne l.level null)}}<span class="location-level">{{localize
                             "PF2E-SUBSYSTEM-HELPER.Reputation.Level" level=l.level}}</span>{{/if}}
-                        {{#each l.tags as |tag|}}<span class="location-tag">{{tag}}</span>{{/each}}
+                        {{#each l.tagInfo as |tag|}}<span class="location-tag{{#if tag.hint}} has-hint{{/if}}"{{#if tag.hint}} data-tooltip aria-label="{{tag.hint}}"{{/if}}>{{tag.name}}</span>{{/each}}
                     </span>
                     {{/if}}
                 </li>

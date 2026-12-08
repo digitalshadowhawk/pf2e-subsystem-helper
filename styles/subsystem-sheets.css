@@ -378,6 +378,12 @@
   color: var(--color-text-secondary);
 }
 
+:is(#subsystems-window, .subsystem-view) .location-tag.has-hint {
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 2px;
+}
+
 /* ==========================================================================
     Chases
    ========================================================================== */

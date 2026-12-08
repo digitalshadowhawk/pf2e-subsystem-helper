@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+New Features
+- added tooltips to tags for reputation locations
+
+Improvements
 - Standardized repo layout and release workflow
 
 ## 1.5.0

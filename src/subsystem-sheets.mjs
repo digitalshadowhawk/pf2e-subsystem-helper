@@ -4,6 +4,7 @@ import { parseInfiltration, infiltrationDefaults, infiltrationStatus, currentDC,
 import { hackingDefaults, hackingStatus, parseComputer, reduceChecks } from "./hacking.mjs";
 import { applyModifiersToGroups, modifierSkills, skillsLabel } from "./modifiers.mjs";
 import { parseLocationMeta, withLocationKeys, hasLocationKey } from "./location-meta.mjs";
+import { findTagsPage, parseTagDefinitions, tagInfo } from "./tag-definitions.mjs";
 
 const { JournalEntryPageProseMirrorSheet } = foundry.applications.sheets.journal;
 
@@ -410,7 +411,8 @@ export class ReputationPageSheet extends SubsystemPageSheet {
         const toPct = (n) => ((Math.clamp(n, min, max) - min) / (max - min)) * 100;
 
         const completed = new Set(state?.completed ?? []);
-        const locations = parsed.locations.map((l) => ({ ...l, completed: hasLocationKey(completed, l) }));
+        const definitions = parseTagDefinitions(findTagsPage(this.document.parent)?.text.content, { secrets: game.user.isGM });
+        const locations = parsed.locations.map((l) => ({ ...l, completed: hasLocationKey(completed, l), tagInfo: tagInfo(l.tags, definitions)}));
         const bonus = locations.filter((l) => l.completed).length;
         const base = state?.points ?? 0;
         const total = state ? Math.clamp(base + bonus, min, max) : 0;

@@ -24,7 +24,7 @@
                 <td class="col-name">{{{row.html}}}</td>
                 <td class="col-level">{{row.level}}</td>
                 <td class="col-faction">{{row.faction}}</td>
-                <td class="col-tags">{{#each row.tags as |tag|}}<span class="location-tag">{{tag}}</span>{{/each}}</td>
+                <td class="col-tags">{{#each row.tagInfo as |tag|}}<span class="location-tag{{#if tag.hint}} has-hint{{/if}}"{{#if tag.hint}} data-tooltip aria-label="{{tag.hint}}"{{/if}}>{{tag.name}}</span>{{/each}}</td>
                 <td class="col-gained">
                     {{#if @root.isGM}}
                     <button type="button" class="ui-control icon {{row.discoveredIcon}}"
