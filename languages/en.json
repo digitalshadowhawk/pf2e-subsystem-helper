@@ -51,7 +51,11 @@
 				"Weakness": "Weaknesses",
 				"Resistance": "Resistances"
 			},
-			"ToggleDiscovered": "Toggle discovered (reveals to players)"
+			"ToggleDiscovered": "Toggle discovered (reveals to players)",
+			"Result": {
+				"Revealed": "Shown to players (click to hide)",
+				"Hidden": "Hidden from players (click to reveal)"
+			}
 		},
 		"Reputation": {
 			"Instructions": "Track each faction's reputation. Tiers are marked on the slider, and completed locations each add +1.",

@@ -1,6 +1,11 @@
 # Changelog
 
+## 1.6.2
+Improvements
+- added influence thresholds data under victory point tracks
+
 ## 1.6.1
+Improvements
 - added victory point threshold data under victory point tracks
 
 ## 1.6.0

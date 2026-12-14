@@ -19,7 +19,8 @@ export class SubsystemData extends foundry.abstract.DataModel {
             influence: subsystem({
                 ...baseState(),
                 max: new fields.NumberField({ nullable: true, integer: true, min: 0, initial: null }),
-                active: new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] })
+                active: new fields.ArrayField(new fields.StringField({ blank: false }), { initial: [] }),
+                revealed: new fields.ArrayField(new fields.NumberField({ required: true, nullable: false, integer: true }), { initial: [] })
             }),
             reputation: subsystem({
                 discovered: new fields.BooleanField({ initial: false }),

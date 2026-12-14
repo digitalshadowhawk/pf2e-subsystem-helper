@@ -351,7 +351,18 @@
 
 #subsystems-window .research-result.unreached .result-threshold {
   background: var(--color-light-5);
-}F
+}
+
+#subsystems-window .research-result button.reveal {
+  --control-size: 1.5rem;
+  flex: 0 0 auto;
+  align-self: center;
+}
+
+#subsystems-window .research-result.unrevealed .result-threshold {
+  outline: 1px dashed var(--color-text-secondary);
+  outline-offset: 1px;
+}
 
 /* ==========================================================================
     Influence and Victory Points

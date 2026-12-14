@@ -87,6 +87,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             openSettings: Subsystems.#onOpenSettings,
             // Influence
             toggleModifier: Subsystems.#onToggleModifier,
+            toggleResultRevealed: Subsystems.#onToggleResultRevealed,
             // Reputation
             toggleLocation: Subsystems.#onToggleLocation,
             toggleLocationDiscovered: Subsystems.#onToggleLocationDiscovered,
@@ -401,16 +402,17 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
      * @param {object[]} results
      * @param {(result: object) => boolean} reachedFn
      */
-    async #thresholdResults(results, reachedFn, { discovered, page }) {
+    async #thresholdResults(results, reachedFn, { discovered, page, playerVisible = (r) => r.reached }) {
         const isGM = game.user.isGM;
         return Promise.all(results
             .map((r) => ({ ...r, reached: reachedFn(r) }))
-            .filter((r) => isGM || (discovered && r.reached))
+            .filter((r) => isGM || (discovered && playerVisible(r)))
             .map(async (r) => {
                 const element = r.element.cloneNode(true);
                 element.querySelector("strong, b")?.remove();      // the lead-in ("5 Research Points", "Liked") becomes the badge
                 return {
                     label: r.label,
+                    threshold: r.threshold,
                     tierKey: r.label.toLowerCase(),
                     reached: r.reached,
                     html: await enrich(element.innerHTML.trim(), { relativeTo: page, secrets: isGM })
@@ -528,6 +530,19 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
                 };
             });
             const checks = applyModifiersToGroups(parsed.groups, modifiers);
+            const revealed = new Set(state.revealed ?? []);
+            const thresholdResults = (await this.#thresholdResults(topic.results,
+                (r) => isReached(r.threshold, state.points),
+                { discovered: state.discovered, page, playerVisible: (r) => revealed.has(r.threshold) }
+            )).map((r) => {
+                const shown = revealed.has(r.threshold);
+                return {
+                    ...r,
+                    revealed: shown,
+                    revealIcon: shown ? "fa-solid fa-eye" : "fa-solid fa-eye-slash",
+                    revealTooltip: _loc(`${prefix}.Result.${shown ? "Revealed" : "Hidden"}`)
+                };
+            });
 
             return {
                 ...topic,
@@ -543,12 +558,12 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
                 checksTooltip: _loc(`${prefix}.Topic.Checks`),
                 checks,
                 modifiers,
-                hasDetails: checks.length > 0 || modifiers.length > 0,
                 expanded: this.#expanded.has(topic.pageId),
                 markers: sliderMarkers(max, topic.thresholds),
                 hasResults: state.discovered && topic.thresholds.some((t) => t <= state.points),
                 notes: parsed.notes,
-                hasDetails: checks.length > 0 || modifiers.length > 0 || !!parsed.notes
+                thresholdResults,
+                hasDetails: checks.length > 0 || modifiers.length > 0 || !!parsed.notes || thresholdResults.length > 0
             };
         }));
     }
@@ -964,6 +979,19 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             if (active.has(key)) active.delete(key);
             else active.add(key);
             entry.active = [...active];
+        });
+    }
+
+    /** @this {Subsystems} */
+    static async #onToggleResultRevealed(event, target) {
+        if (!game.user.isGM) return;
+        const threshold = Number(target.dataset.threshold);
+        if (!Number.isFinite(threshold)) return;
+        await this.#updateTopic("influence", topicOf(target), (entry) => {
+            const revealed = new Set(entry.revealed ?? []);
+            if (revealed.has(threshold)) revealed.delete(threshold);
+            else revealed.add(threshold);
+            entry.revealed = [...revealed].sort((a, b) => a - b);
         });
     }
 
