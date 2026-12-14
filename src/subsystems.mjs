@@ -764,12 +764,15 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             const state = this.data.victory.topics[topic.pageId] ?? { discovered: false, points: 0 };
             const max = topic.thresholds.at(-1) ?? 0;
             const { groups: checks, notes } = await this.#pageDetails(page, { pattern: PATTERNS.victory });
+            const points = Math.min(state.points, max);
+            const thresholdResults = await this.#thresholdResults(topic.results,
+                (r) => isReached(r.threshold, points), { discovered: state.discovered, page });
 
             return {
                 ...topic,
                 ...state,
                 ...visibilityControl(state.discovered, `${prefix}.Topic`, "eye"),
-                points: Math.min(state.points, max),
+                points,
                 max,
                 pageLink: isGM
                     ? page.toAnchor({ name: topic.name }).outerHTML
@@ -778,9 +781,11 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
                 checksTooltip: _loc(`${prefix}.Topic.Checks`),
                 checks,
                 expanded: this.#expanded.has(topic.pageId),
-                markers: sliderMarkers(max, topic.thresholds),
-                hasResults: topic.thresholds.some((t) => t <= state.points),
-                notes
+                markers: sliderMarkers(max, isGM ? topic.thresholds : topic.thresholds.filter((t) => t <= points)),
+                hasResults: topic.thresholds.some((t) => t <= points),
+                notes,
+                thresholdResults,
+                hasDetails: !!(checks.length || notes || thresholdResults.length)
             };
         }));
     }
