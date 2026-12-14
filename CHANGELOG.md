@@ -2,7 +2,7 @@
 
 ## 1.6.2
 Improvements
-- added influence thresholds data under victory point tracks
+- added influence thresholds data under influence entries
 
 ## 1.6.1
 Improvements
