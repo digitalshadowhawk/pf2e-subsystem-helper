@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.6.1
+- added victory point threshold data under victory point tracks
+
 ## 1.6.0
 New Features
 - added tooltips to tags for reputation locations
