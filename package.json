@@ -6,7 +6,7 @@
   "type": "module",
   "license": "MIT",
   "devDependencies": {
-    "js-yaml": "^5.5.0"
+    "js-yaml": "^5.6.0"
   },
   "scripts": {
     "createSymlinks": "node ./tools/create-symlinks.mjs"
