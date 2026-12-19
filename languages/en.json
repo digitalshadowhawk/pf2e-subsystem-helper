@@ -425,6 +425,37 @@
 			"Setting": {
 				"Name": "Show Bastion of Blasphemies Research",
 				"Hint": "List research topics from the Bastion of Blasphemies Campaign Manager in the Research tab. Progress and discovery are read from the adventure and can only be changed in its Campaign Manager; players see discovered topics."
+			},
+			"Convert": {
+				"MenuLabel": "Convert Bastion Research to Journal",
+				"Title": "Convert Bastion of Blasphemies Research",
+				"Intro": "Create Research pages for the {count} topics in the Bastion of Blasphemies Campaign Manager. Once converted, they work like any other Research page and can be edited freely.",
+				"Target": "Add pages to",
+				"TargetNew": "A new journal",
+				"TargetCurrent": "The current Research journal ({name})",
+				"JournalName": "New journal name",
+				"JournalNameHint": "Only used when adding to a new journal.",
+				"DefaultName": "Bastion Research",
+				"Existing": "Topics converted before",
+				"Skip": "Skip (keep my edits)",
+				"Replace": "Replace with the adventure's text",
+				"ExistingHint": "Applies when the chosen journal already has pages from an earlier conversion.",
+				"ImportProgress": "Bring progress across",
+				"ImportProgressHint": "Copy each topic's discovered state and research points from the Campaign Manager.",
+				"Convert": "Convert",
+				"LevelNote": "Research level {level}",
+				"NoTopics": "No Bastion of Blasphemies research topics were found.",
+				"Done": "Bastion research converted to \"{journal}\": {created} created, {replaced} replaced, {skipped} skipped."
+			},
+			"Revert": {
+				"MenuLabel": "Revert to Bastion Campaign Manager",
+				"Title": "Revert to the Bastion of Blasphemies Campaign Manager",
+				"Intro": "Show research from the Campaign Manager again, read-only. Your converted pages aren't deleted: they're hidden while the Campaign Manager is in use, and come back with your edits if you convert again and choose Skip.",
+				"SyncProgress": "Copy progress back",
+				"SyncProgressHint": "Write each converted topic's discovered state and research points into the Campaign Manager, so nothing earned since converting is lost.",
+				"Revert": "Revert",
+				"Done": "Showing Bastion of Blasphemies research from the Campaign Manager again.",
+				"DoneSynced": "Showing Bastion of Blasphemies research from the Campaign Manager again ({synced} topics' progress copied back)."
 			}
 		}
 	}

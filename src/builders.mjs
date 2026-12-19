@@ -190,7 +190,7 @@ function numericBuilder({ template, pattern, unit, withMax = false, groupDescrip
             return [
                 ...headerHtml(model),
                 ...groupsToHtml(model.groups, { withMax }),
-                ...thresholdsToHtml(model.thresholds, (t) => `${t.points} ${unit}`)
+                ...thresholdsToHtml(model.thresholds, (t) => `${t.points} ${t.points === 1 ? unit.replace(/s$/, "") : unit}`)
             ].join("\n");
         }
     };

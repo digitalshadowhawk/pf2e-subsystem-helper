@@ -258,4 +258,6 @@ Description...
 
 # Integrations
 
-**Optional:** Bastion of Blasphemies. If you own Paizo’s official Bastion of Blasphemies module, the Research tab can also show research progress from its Campaign Manager, read-only, so players can follow along. It’s completely optional; nothing in this module needs it.
+**Optional:** Bastion of Blasphemies. If you own Paizo’s official Bastion of Blasphemies module, the Research tab can also show research progress from its Campaign Manager, read-only, so players can follow along. 
+Alternatively, for those wishing to make edits to the research data for their own games, this module can copy the data and progress recorded in the campaign manager into its own Research journal in this module's format. That option lives in the Subsystem window's Toggle Controls button at the top right. If at any point you want to revert to the Campaign Manager provided system, the revert option can be found there as well.
+The Bastion of Blasphemies module is completely optional; nothing in this module needs it.

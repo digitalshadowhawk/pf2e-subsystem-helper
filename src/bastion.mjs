@@ -53,6 +53,7 @@ export function bastionResearchTopics() {
             pageId: `bastion-${key}`,
             key,
             name: parsed?.name ?? nameFromKey(key),
+            level: entry.level ?? null,
             thresholds,
             results: parsed?.results ?? [],
             points: Number(entry.points) || 0,

@@ -8,6 +8,7 @@ import { applyAP, applyResult, buildInfiltrationView, clearForAll, infiltrationC
 import { adjustAccessPoint, applyCountermeasure, applyHackResult, buildHackingView, endHackingRound, hackingChatContent, hackingDefaults, parseComputer, toggleVulnerability } from "./hacking.mjs";
 import { PageBuilder } from "./page-builder.mjs";
 import { BASTION_SETTING, bastionActive, bastionResearchTopics } from "./bastion.mjs";
+import { promptBastionConversion, promptBastionRevert } from "./bastion-convert.mjs";
 import { hasLocationKey } from "./location-meta.mjs";
 import { applyLocationFilters, emptyFilters, plainText, sortLocationRows } from "./location-filters.mjs";
 import { findTagsPage, isTagsPage, parseTagDefinitions, tagInfo } from "./tag-definitions.mjs";
@@ -69,7 +70,18 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             icon: "fa-solid fa-book",
             title: "Subsystems",
             contentClasses: [MODULE_ID],
-            resizable: true
+            resizable: true,
+            controls: [{
+                icon: "fa-solid fa-file-import",
+                label: `${LANG}.Bastion.Convert.MenuLabel`,
+                action: "bastionConvert",
+                visible: () => game.user.isGM && bastionActive()
+            }, {
+                icon: "fa-solid fa-rotate-left",
+                label: `${LANG}.Bastion.Revert.MenuLabel`,
+                action: "bastionRevert",
+                visible: () => game.user.isGM && bastionActive() && !bastionEnabled()
+            }]
         },
         position: { width: 800, height: 700 },
         form: {
@@ -85,6 +97,8 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             editPage: Subsystems.#onEditPage,
             toggleSecret: Subsystems.#onToggleSecret,
             openSettings: Subsystems.#onOpenSettings,
+            bastionConvert: Subsystems.#onBastionConvert,
+            bastionRevert: Subsystems.#onBastionRevert,
             // Influence
             toggleModifier: Subsystems.#onToggleModifier,
             toggleResultRevealed: Subsystems.#onToggleResultRevealed,
@@ -283,7 +297,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
         }));
 
         this.topics = {
-            research: textPages(this.journals.research).map((p) => parseTopic(p, PATTERNS.research)),
+            research: textPages(this.journals.research).filter((p) => !(bastionEnabled() && p.getFlag(MODULE_ID, "bastionKey"))).map((p) => parseTopic(p, PATTERNS.research)),
             bastion: bastionEnabled() ? bastionResearchTopics() : [],
             influence: textPages(this.journals.influence).map((p) => parseTopic(p, PATTERNS.influence)),
             reputation: textPages(this.journals.reputation).filter((p) => !isTagsPage(p)).map((p) => parseTopic(p, PATTERNS.reputation, tierThreshold)),
@@ -1477,5 +1491,13 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
     /** @this {Subsystems} */
     static #onOpenSettings() {
         game.settings.sheet.render({ force: true });
+    }
+
+    static async #onBastionConvert() {
+        await promptBastionConversion({ currentJournal: this.journals?.research ?? null });
+    }
+
+    static async #onBastionRevert() {
+        await promptBastionRevert();
     }
 }

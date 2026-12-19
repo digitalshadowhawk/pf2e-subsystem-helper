@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.0
+New Features
+- added the ability to import data from Bastion of Blasphemies to format the data into an editable journal in this module's format.
+
 ## 1.6.2
 Improvements
 - added influence thresholds data under influence entries
