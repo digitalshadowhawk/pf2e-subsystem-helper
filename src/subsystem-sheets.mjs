@@ -388,6 +388,11 @@ export class InfluencePageSheet extends SubsystemPageSheet {
         const points = state ? Math.min(state.points ?? 0, max) : 0;
         const active = new Set(state?.active ?? []);
 
+        const revealed = new Set(state?.revealed ?? []);
+        const visibleThresholds = game.user.isGM
+            ? parsed.thresholds
+            : parsed.thresholds.filter((t) => revealed.has(t.threshold));
+
         const modifiers = parsed.modifiers.map((m) => {
             const value = m.kind === "weakness" ? -m.amount : m.amount;
             return {
@@ -413,7 +418,7 @@ export class InfluencePageSheet extends SubsystemPageSheet {
             groups: applyModifiersToGroups(parsed.groups, modifiers).map((g) => ({ ...g, cap: "" })),
             modifiers,
             locations: [],
-            thresholds: parsed.thresholds.map((t) => ({
+            thresholds: visibleThresholds.map((t) => ({
                 ...t,
                 badge: t.threshold,
                 tooltip: `${t.threshold} Influence`,

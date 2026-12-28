@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.1
+Fixes
+- hide Influence Thresholds from Journals when players have observer permissions
+
 ## 1.7.0
 New Features
 - added the ability to import data from Bastion of Blasphemies to format the data into an editable journal in this module's format.
