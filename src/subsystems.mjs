@@ -51,6 +51,16 @@ async function enrich(html, options) {
     return foundry.applications.ux.TextEditor.implementation.enrichHTML(html, options);
 }
 
+const gmOnly = (handler) => function (...args) {
+    if (game.user.isGM) return handler.apply(this, args);
+};
+
+const postToChat = (content, results) => ChatMessage.implementation.create({
+    speaker: { user: game.user.id },
+    content,
+    flags: { [MODULE_ID]: { results } }
+});
+
 /* ==========================================================================
    Subsystems window
    ========================================================================== */
@@ -91,54 +101,54 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
         actions: {
             // Shared
             toggleChecks: Subsystems.#onToggleChecks,
-            toggleTopicDiscovered: Subsystems.#onToggleTopicDiscovered,
-            resultsToChat: Subsystems.#onResultsToChat,
-            newPage: Subsystems.#onNewPage,
-            editPage: Subsystems.#onEditPage,
-            toggleSecret: Subsystems.#onToggleSecret,
+            toggleTopicDiscovered: gmOnly(Subsystems.#onToggleTopicDiscovered),
+            resultsToChat: gmOnly(Subsystems.#onResultsToChat),
+            newPage: gmOnly(Subsystems.#onNewPage),
+            editPage: gmOnly(Subsystems.#onEditPage),
+            toggleSecret: gmOnly(Subsystems.#onToggleSecret),
             openSettings: Subsystems.#onOpenSettings,
             bastionConvert: Subsystems.#onBastionConvert,
             bastionRevert: Subsystems.#onBastionRevert,
             // Influence
-            toggleModifier: Subsystems.#onToggleModifier,
-            toggleResultRevealed: Subsystems.#onToggleResultRevealed,
+            toggleModifier: gmOnly(Subsystems.#onToggleModifier),
+            toggleResultRevealed: gmOnly(Subsystems.#onToggleResultRevealed),
             // Reputation
-            toggleLocation: Subsystems.#onToggleLocation,
-            toggleLocationDiscovered: Subsystems.#onToggleLocationDiscovered,
-            adjustReputation: Subsystems.#onAdjustReputation,
+            toggleLocation: gmOnly(Subsystems.#onToggleLocation),
+            toggleLocationDiscovered: gmOnly(Subsystems.#onToggleLocationDiscovered),
+            adjustReputation: gmOnly(Subsystems.#onAdjustReputation),
             reputationView: Subsystems.#onReputationView,
             reputationSort: Subsystems.#onReputationSort,
             reputationClearFilters: Subsystems.#onReputationClearFilters,
             // Chases
-            chaseAward: Subsystems.#onChaseAward,
-            chaseMove: Subsystems.#onChaseMove,
-            chaseNextRound: Subsystems.#onChaseNextRound,
-            chaseReveal: Subsystems.#onChaseReveal,
-            chaseReset: Subsystems.#onChaseReset,
-            chasePost: Subsystems.#onChasePost,
+            chaseAward: gmOnly(Subsystems.#onChaseAward),
+            chaseMove: gmOnly(Subsystems.#onChaseMove),
+            chaseNextRound: gmOnly(Subsystems.#onChaseNextRound),
+            chaseReveal: gmOnly(Subsystems.#onChaseReveal),
+            chaseReset: gmOnly(Subsystems.#onChaseReset),
+            chasePost: gmOnly(Subsystems.#onChasePost),
             // Infiltration
             infilSelect: Subsystems.#onInfilSelect,
-            infilAward: Subsystems.#onInfilAward,
-            infilClearAll: Subsystems.#onInfilClearAll,
-            infilMovePC: Subsystems.#onInfilMovePC,
-            infilAP: Subsystems.#onInfilAP,
-            infilEndRound: Subsystems.#onInfilEndRound,
-            infilEdge: Subsystems.#onInfilEdge,
-            infilComplication: Subsystems.#onInfilComplication,
-            infilOpportunity: Subsystems.#onInfilOpportunity,
-            infilDismiss: Subsystems.#onInfilDismiss,
-            infilPost: Subsystems.#onInfilPost,
-            infilUndo: Subsystems.#onInfilUndo,
-            infilReset: Subsystems.#onInfilReset,
+            infilAward: gmOnly(Subsystems.#onInfilAward),
+            infilClearAll: gmOnly(Subsystems.#onInfilClearAll),
+            infilMovePC: gmOnly(Subsystems.#onInfilMovePC),
+            infilAP: gmOnly(Subsystems.#onInfilAP),
+            infilEndRound: gmOnly(Subsystems.#onInfilEndRound),
+            infilEdge: gmOnly(Subsystems.#onInfilEdge),
+            infilComplication: gmOnly(Subsystems.#onInfilComplication),
+            infilOpportunity: gmOnly(Subsystems.#onInfilOpportunity),
+            infilDismiss: gmOnly(Subsystems.#onInfilDismiss),
+            infilPost: gmOnly(Subsystems.#onInfilPost),
+            infilUndo: gmOnly(Subsystems.#onInfilUndo),
+            infilReset: gmOnly(Subsystems.#onInfilReset),
             // Hacking
-            hackResult: Subsystems.#onHackResult,
-            hackAdjust: Subsystems.#onHackAdjust,
-            hackVulnerability: Subsystems.#onHackVulnerability,
-            hackCountermeasure: Subsystems.#onHackCountermeasure,
-            hackEndRound: Subsystems.#onHackEndRound,
-            hackDismiss: Subsystems.#onHackDismiss,
-            hackPost: Subsystems.#onHackPost,
-            hackReset: Subsystems.#onHackReset
+            hackResult: gmOnly(Subsystems.#onHackResult),
+            hackAdjust: gmOnly(Subsystems.#onHackAdjust),
+            hackVulnerability: gmOnly(Subsystems.#onHackVulnerability),
+            hackCountermeasure: gmOnly(Subsystems.#onHackCountermeasure),
+            hackEndRound: gmOnly(Subsystems.#onHackEndRound),
+            hackDismiss: gmOnly(Subsystems.#onHackDismiss),
+            hackPost: gmOnly(Subsystems.#onHackPost),
+            hackReset: gmOnly(Subsystems.#onHackReset)
         }
     };
 
@@ -902,7 +912,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
      * @this {Subsystems}
      */
     static async #onToggleTopicDiscovered(event, target) {
-        if (!game.user.isGM) return;
         const { subsystem, topic } = target.closest("[data-topic]").dataset;
         await this.#updateTopic(subsystem, topic, (entry) => {
             entry.discovered = !entry.discovered;
@@ -911,7 +920,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onResultsToChat(event, target) {
-        if (!game.user.isGM) return;
         const { subsystem, topic: topicId } = target.closest("[data-topic]").dataset;
         const topic = this.topics[subsystem].find((t) => t.pageId === topicId);
         if (!topic) return;
@@ -934,15 +942,13 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
         }
 
         const content = `<h2>${topic.name}</h2>\n${list.outerHTML}`;
-        const flags = { [MODULE_ID]: { results: subsystem === "bastion" ? "research" : subsystem } };
-        await ChatMessage.implementation.create({ speaker: { user: game.user.id }, content, flags });
+        await postToChat(content, subsystem === "bastion" ? "research" : subsystem);
     }
 
     /** 
      * @this {Subsystems}
      */
     static #onNewPage(event, target) {
-        if (!game.user.isGM) return;
         const subsystem = target.dataset.subsystem;
         const journal = this.journals[subsystem];
         if (!journal || !PageBuilder.supports(subsystem)) return;
@@ -951,7 +957,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static #onEditPage(event, target) {
-        if (!game.user.isGM) return;
         const { subsystem, topic } = target.closest("[data-topic]").dataset;
         const page = this.journals[subsystem]?.pages.get(topic);
         if (!page) return;
@@ -965,7 +970,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onToggleSecret(event, target) {
-        if (!game.user.isGM) return;
         const { subsystem, topic } = target.closest("[data-topic]").dataset;
         const page = this.journals[subsystem]?.pages.get(topic);
         const id = target.dataset.secret;
@@ -984,7 +988,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onToggleModifier(event, target) {
-        if (!game.user.isGM) return;
         const key = target.dataset.key;
         await this.#updateTopic("influence", topicOf(target), (entry) => {
             const active = new Set(entry.active ?? []);
@@ -996,7 +999,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onToggleResultRevealed(event, target) {
-        if (!game.user.isGM) return;
         const threshold = Number(target.dataset.threshold);
         if (!Number.isFinite(threshold)) return;
         await this.#updateTopic("influence", topicOf(target), (entry) => {
@@ -1012,7 +1014,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
     /* -------------------------------------------- */
 
     async #toggleLocationKey(target, list) {
-        if (!game.user.isGM) return;
         const { key, legacyKey } = target.dataset;
         await this.#updateTopic("reputation", topicOf(target), (entry) => {
             const lists = {
@@ -1046,7 +1047,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
      * @this {Subsystems}
      */
     static async #onAdjustReputation(event, target) {
-        if (!game.user.isGM) return;
         const topicId = topicOf(target);
         const delta = Number(target.dataset.delta) || 0;
         const { total = 0, bonus = 0 } = this.#reputation.get(topicId) ?? {};
@@ -1089,7 +1089,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onChaseAward(event, target) {
-        if (!game.user.isGM) return;
         const amount = Number(target.dataset.amount);
         await this.#chaseUpdate(topicOf(target), (entry, count, chase) => {
             if (entry.obstacle >= count) return;
@@ -1101,7 +1100,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onChaseMove(event, target) {
-        if (!game.user.isGM) return;
         const { who, delta } = target.dataset;
         await this.#chaseUpdate(topicOf(target), (entry, count) => {
             if (who === "party") {
@@ -1116,7 +1114,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onChaseNextRound(event, target) {
-        if (!game.user.isGM) return;
         await this.#chaseUpdate(topicOf(target), (entry, count) => {
             entry.round += 1;
             if (entry.type !== "beatTheClock") entry.opponent = Math.min(entry.opponent + entry.pace, count);
@@ -1125,7 +1122,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onChaseReveal(event, target) {
-        if (!game.user.isGM) return;
         await this.#chaseUpdate(topicOf(target), (entry, count) => {
             entry.revealedThrough = Math.min(entry.revealedThrough + 1, count - 1);
         });
@@ -1133,7 +1129,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onChaseReset(event, target) {
-        if (!game.user.isGM) return;
         const topicId = topicOf(target);
         const confirmed = await foundry.applications.api.DialogV2.confirm({
             window: { title: _loc(`${LANG}.Chases.Reset`) },
@@ -1151,7 +1146,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onChasePost(event, target) {
-        if (!game.user.isGM) return;
         const topicId = topicOf(target);
         const chase = this.topics.chases.find((c) => c.pageId === topicId);
         const state = { ...chaseDefaults(), ...(this.data.chases.topics[topicId] ?? {}) };
@@ -1165,8 +1159,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             obstacle.checks.length ? `<ul>${obstacle.checks.map((c) => `<li>${c}</li>`).join("")}</ul>` : "",
             obstacle.options.length ? `<ul>${obstacle.options.map((o) => `<li>${o}</li>`).join("")}</ul>` : ""
         ].join("\n");
-        const flags = { [MODULE_ID]: { results: "chase" } };
-        await ChatMessage.implementation.create({ speaker: { user: game.user.id }, content, flags });
+        await postToChat(content, "chase");
     }
 
     /* -------------------------------------------- */
@@ -1181,7 +1174,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onInfilAward(event, target) {
-        if (!game.user.isGM) return;
         const { key, result } = target.dataset;
         const actorId = target.closest(".infil-panel")?.querySelector(".roster-pc.selected")?.dataset.actor ?? null;
         await this.#infilUpdate(topicOf(target), (entry, infil, partyIds) =>
@@ -1190,28 +1182,24 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onInfilClearAll(event, target) {
-        if (!game.user.isGM) return;
         const key = target.dataset.key;
         await this.#infilUpdate(topicOf(target), (entry, infil, partyIds) => clearForAll(infil, entry, key, partyIds));
     }
 
     /** @this {Subsystems} */
     static async #onInfilMovePC(event, target) {
-        if (!game.user.isGM) return;
         const { actor, delta } = target.dataset;
         await this.#infilUpdate(topicOf(target), (entry, infil) => movePC(infil, entry, actor, Number(delta)));
     }
 
     /** @this {Subsystems} */
     static async #onInfilAP(event, target) {
-        if (!game.user.isGM) return;
         const delta = Number(target.dataset.delta);
         await this.#infilUpdate(topicOf(target), (entry, infil) => applyAP(entry, delta, infil));
     }
 
     /** @this {Subsystems} */
     static async #onInfilEndRound(event, target) {
-        if (!game.user.isGM) return;
         await this.#infilUpdate(topicOf(target), (entry, infil) => {
             entry.round += 1;
             applyAP(entry, 1, infil);
@@ -1220,7 +1208,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onInfilEdge(event, target) {
-        if (!game.user.isGM) return;
         const delta = Number(target.dataset.delta);
         await this.#infilUpdate(topicOf(target), (entry) => {
             entry.edge = Math.max(0, entry.edge + delta);
@@ -1229,7 +1216,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onInfilComplication(event, target) {
-        if (!game.user.isGM) return;
         const { key, op, ap } = target.dataset;
         await this.#infilUpdate(topicOf(target), (entry) => {
             const state = (entry.complications[key] ??= { active: false, resolved: false, points: 0 });
@@ -1242,7 +1228,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onInfilOpportunity(event, target) {
-        if (!game.user.isGM) return;
         const key = target.dataset.key;
         await this.#infilUpdate(topicOf(target), (entry) => {
             entry.opportunities = entry.opportunities.includes(key)
@@ -1253,7 +1238,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onInfilDismiss(event, target) {
-        if (!game.user.isGM) return;
         const ap = Number(target.dataset.ap);
         await this.#infilUpdate(topicOf(target), (entry) => {
             entry.alerts = entry.alerts.filter((a) => a !== ap);
@@ -1262,17 +1246,14 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onInfilPost(event, target) {
-        if (!game.user.isGM) return;
         const infil = this.topics.infiltration.find((i) => i.pageId === topicOf(target));
         const content = infil && infiltrationChatContent(infil, target.dataset.key);
         if (!content) return;
-        const flags = { [MODULE_ID]: { results: "infiltration" } };
-        await ChatMessage.implementation.create({ speaker: { user: game.user.id }, content, flags });
+        await postToChat(content, "infiltration");
     }
 
     /** @this {Subsystems} */
     static async #onInfilUndo(event, target) {
-        if (!game.user.isGM) return;
         const topicId = topicOf(target);
         const previous = this.#infilHistory.get(topicId)?.pop();
         if (!previous) return;
@@ -1283,7 +1264,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onInfilReset(event, target) {
-        if (!game.user.isGM) return;
         const topicId = topicOf(target);
         const confirmed = await foundry.applications.api.DialogV2.confirm({
             window: { title: _loc(`${LANG}.Infiltration.Reset`) },
@@ -1302,7 +1282,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onHackResult(event, target) {
-        if (!game.user.isGM) return;
         const apKey = target.closest("[data-ap]").dataset.ap;
         const result = target.dataset.result;
         await this.#hackUpdate(topicOf(target), (entry, computer) => applyHackResult(computer, entry, apKey, result));
@@ -1310,7 +1289,6 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onHackAdjust(event, target) {
-        if (!game.user.isGM) return;
         const apKey = target.closest("[data-ap]").dataset.ap;
         const { field, delta } = target.dataset;
         await this.#hackUpdate(topicOf(target), (entry, computer) =>
@@ -1319,27 +1297,23 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onHackVulnerability(event, target) {
-        if (!game.user.isGM) return;
         const key = target.dataset.key;
         await this.#hackUpdate(topicOf(target), (entry) => toggleVulnerability(entry, key));
     }
 
     /** @this {Subsystems} */
     static async #onHackCountermeasure(event, target) {
-        if (!game.user.isGM) return;
         const { key, op } = target.dataset;
         await this.#hackUpdate(topicOf(target), (entry, computer) => applyCountermeasure(computer, entry, key, op));
     }
 
     /** @this {Subsystems} */
     static async #onHackEndRound(event, target) {
-        if (!game.user.isGM) return;
         await this.#hackUpdate(topicOf(target), (entry, computer) => endHackingRound(computer, entry));
     }
 
     /** @this {Subsystems} */
     static async #onHackDismiss(event, target) {
-        if (!game.user.isGM) return;
         const key = target.dataset.key;
         await this.#hackUpdate(topicOf(target), (entry) => {
             entry.alerts = entry.alerts.filter((k) => k !== key);
@@ -1348,17 +1322,14 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
 
     /** @this {Subsystems} */
     static async #onHackPost(event, target) {
-        if (!game.user.isGM) return;
         const computer = this.topics.hacking.find((c) => c.pageId === topicOf(target));
         const content = computer && hackingChatContent(computer, target.dataset.key);
         if (!content) return;
-        const flags = { [MODULE_ID]: { results: "hacking" } };
-        await ChatMessage.implementation.create({ speaker: { user: game.user.id }, content, flags });
+        await postToChat(content, "hacking");
     }
 
     /** @this {Subsystems} */
     static async #onHackReset(event, target) {
-        if (!game.user.isGM) return;
         const topicId = topicOf(target);
         const confirmed = await foundry.applications.api.DialogV2.confirm({
             window: { title: _loc(`${LANG}.Hacking.Reset`) },
