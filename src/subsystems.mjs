@@ -61,6 +61,11 @@ const postToChat = (content, results) => ChatMessage.implementation.create({
     flags: { [MODULE_ID]: { results } }
 });
 
+const confirmReset = (prefix) => foundry.applications.api.DialogV2.confirm({
+    window: { title: _loc(`${prefix}.Reset`) },
+    content: `<p>${_loc(`${prefix}.ResetConfirm`)}</p>`
+});
+
 /* ==========================================================================
    Subsystems window
    ========================================================================== */
@@ -1130,11 +1135,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
     /** @this {Subsystems} */
     static async #onChaseReset(event, target) {
         const topicId = topicOf(target);
-        const confirmed = await foundry.applications.api.DialogV2.confirm({
-            window: { title: _loc(`${LANG}.Chases.Reset`) },
-            content: `<p>${_loc(`${LANG}.Chases.ResetConfirm`)}</p>`
-        });
-        if (!confirmed) return;
+        if (!await confirmReset(`${LANG}.Chases`)) return;
         await this.#chaseUpdate(topicId, (entry) => {
             entry.obstacle = entry.type === "runAway" ? 1 : 0;
             entry.opponent = entry.type === "chaseDown" ? 1 : 0;
@@ -1265,11 +1266,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
     /** @this {Subsystems} */
     static async #onInfilReset(event, target) {
         const topicId = topicOf(target);
-        const confirmed = await foundry.applications.api.DialogV2.confirm({
-            window: { title: _loc(`${LANG}.Infiltration.Reset`) },
-            content: `<p>${_loc(`${LANG}.Infiltration.ResetConfirm`)}</p>`
-        });
-        if (!confirmed) return;
+        if (!await confirmReset(`${LANG}.Infiltration`)) return;
         await this.#infilUpdate(topicId, (entry) => {
             const { discovered, edge } = entry;
             Object.assign(entry, infiltrationDefaults(), { discovered, edge });
@@ -1331,11 +1328,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
     /** @this {Subsystems} */
     static async #onHackReset(event, target) {
         const topicId = topicOf(target);
-        const confirmed = await foundry.applications.api.DialogV2.confirm({
-            window: { title: _loc(`${LANG}.Hacking.Reset`) },
-            content: `<p>${_loc(`${LANG}.Hacking.ResetConfirm`)}</p>`
-        });
-        if (!confirmed) return;
+        if (!await confirmReset(`${LANG}.Hacking`)) return;
         await this.#hackUpdate(topicId, (entry) => {
             Object.assign(entry, hackingDefaults(), { discovered: entry.discovered });
         });
