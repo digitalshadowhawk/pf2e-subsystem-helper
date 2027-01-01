@@ -297,6 +297,29 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
 
 /* -------------------------------------------- */
 
+function pointsView(parsed, state, { unit, checksTitle, thresholdsTitle, max, thresholds = parsed.thresholds }) {
+    max ??= parsed.thresholds.at(-1)?.threshold ?? 0;
+    const points = state ? Math.min(state.points ?? 0, max) : 0;
+    return {
+        name: parsed.name,
+        notes: parsed.notes,
+        checksTitle,
+        thresholdsTitle,
+        progress: state && { label: `${points} / ${max} ${unit}`, fillLeft: 0, percent: pct(points, max) },
+        groups: parsed.groups.map((g) => ({ ...g, cap: "" })),
+        modifiers: [],
+        locations: [],
+        thresholds: thresholds.map((t) => ({
+            ...t,
+            badge: t.threshold,
+            tooltip: `${t.threshold} ${unit}`,
+            reached: !!state && points >= t.threshold,
+            onBar: t.threshold <= max,
+            pct: pct(t.threshold, max)
+        }))
+    };
+}
+
 export class ResearchPageSheet extends SubsystemPageSheet {
     static SUBSYSTEM = "research";
     static BUILDABLE = true;
@@ -304,35 +327,15 @@ export class ResearchPageSheet extends SubsystemPageSheet {
 
     /** @override */
     _prepareView(parsed, state) {
-        const max = parsed.thresholds.at(-1)?.threshold ?? 0;
-        const points = state ? Math.min(state.points ?? 0, max) : 0;
         const categories = state?.categories ?? {};
-
-        return {
-            name: parsed.name,
-            notes: parsed.notes,
-            checksTitle: "Research Checks",
-            thresholdsTitle: "Research Thresholds",
-            progress: state && {
-                label: `${points} / ${max} RP`,
-                fillLeft: 0,
-                percent: pct(points, max)
-            },
-            groups: parsed.groups.map((g) => ({
-                ...g,
-                cap: g.max ? (state ? `${categories[g.key] ?? 0} / ${g.max} max` : `${g.max} max`) : ""
-            })),
-            modifiers: [],
-            locations: [],
-            thresholds: parsed.thresholds.map((t) => ({
-                ...t,
-                badge: t.threshold,
-                tooltip: `${t.threshold} RP`,
-                reached: !!state && points >= t.threshold,
-                onBar: true,
-                pct: pct(t.threshold, max)
-            }))
-        };
+        const view = pointsView(parsed, state, {
+            unit: "RP", checksTitle: "Research Checks", thresholdsTitle: "Research Thresholds"
+        });
+        view.groups = parsed.groups.map((g) => ({
+            ...g,
+            cap: g.max ? (state ? `${categories[g.key] ?? 0} / ${g.max} max` : `${g.max} max`) : ""
+        }));
+        return view;
     }
 }
 
@@ -345,31 +348,9 @@ export class VictoryPageSheet extends SubsystemPageSheet {
 
     /** @override */
     _prepareView(parsed, state) {
-        const max = parsed.thresholds.at(-1)?.threshold ?? 0;
-        const points = state ? Math.min(state.points ?? 0, max) : 0;
-
-        return {
-            name: parsed.name,
-            notes: parsed.notes,
-            checksTitle: "Checks",
-            thresholdsTitle: "Victory Point Thresholds",
-            progress: state && {
-                label: `${points} / ${max} VP`,
-                fillLeft: 0,
-                percent: pct(points, max)
-            },
-            groups: parsed.groups.map((g) => ({ ...g, cap: "" })),
-            modifiers: [],
-            locations: [],
-            thresholds: parsed.thresholds.map((t) => ({
-                ...t,
-                badge: t.threshold,
-                tooltip: `${t.threshold} VP`,
-                reached: !!state && points >= t.threshold,
-                onBar: true,
-                pct: pct(t.threshold, max)
-            }))
-        };
+        return pointsView(parsed, state, {
+            unit: "VP", checksTitle: "Checks", thresholdsTitle: "Victory Point Thresholds"
+        });
     }
 }
 
@@ -384,7 +365,6 @@ export class InfluencePageSheet extends SubsystemPageSheet {
     _prepareView(parsed, state) {
         const defaultMax = parsed.thresholds.at(-1)?.threshold ?? 0;
         const max = state?.max ?? defaultMax;
-        const points = state ? Math.min(state.points ?? 0, max) : 0;
         const active = new Set(state?.active ?? []);
 
         const revealed = new Set(state?.revealed ?? []);
@@ -404,28 +384,13 @@ export class InfluencePageSheet extends SubsystemPageSheet {
             };
         });
 
-        return {
-            name: parsed.name,
-            notes: parsed.notes,
-            checksTitle: "Checks",
-            thresholdsTitle: "Influence Thresholds",
-            progress: state && {
-                label: `${points} / ${max} Influence`,
-                fillLeft: 0,
-                percent: pct(points, max)
-            },
-            groups: applyModifiersToGroups(parsed.groups, modifiers).map((g) => ({ ...g, cap: "" })),
-            modifiers,
-            locations: [],
-            thresholds: visibleThresholds.map((t) => ({
-                ...t,
-                badge: t.threshold,
-                tooltip: `${t.threshold} Influence`,
-                reached: !!state && points >= t.threshold,
-                onBar: t.threshold <= max,
-                pct: pct(t.threshold, max)
-            }))
-        };
+        const view = pointsView(parsed, state, {
+            unit: "Influence", checksTitle: "Checks", thresholdsTitle: "Influence Thresholds",
+            max, thresholds: visibleThresholds
+        });
+        view.groups = applyModifiersToGroups(parsed.groups, modifiers).map((g) => ({ ...g, cap: "" }));
+        view.modifiers = modifiers;
+        return view;
     }
 }
 
