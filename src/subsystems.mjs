@@ -455,7 +455,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             const state = this.data.research.topics[topic.pageId] ?? { discovered: false, points: 0, categories: {} };
             const max = topic.thresholds.at(-1) ?? 0;
 
-            const details = await this.#pageDetails(page, { pattern: PATTERNS.research, groupDescriptions: true });
+            const details = await this.#pageDetails(page, ResearchPageSheet.PARSE_OPTIONS)
             const stored = state.categories ?? {};
             const checks = details.groups.map((g) => {
                 const sliderMax = g.max ?? max;
@@ -529,7 +529,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             const defaultMax = topic.thresholds.at(-1) ?? 0;
             const max = state.max ?? defaultMax;
 
-            const parsed = await this.#pageDetails(page, { pattern: PATTERNS.influence });
+            const parsed = await this.#pageDetails(page, InfluencePageSheet.PARSE_OPTIONS);
             const active = new Set(state.active ?? []);
             const modifiers = parsed.modifiers.map((m) => {
                 const signed = m.kind === "weakness" ? -m.amount : m.amount;
@@ -614,9 +614,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
                     search: [l.number, name, ...l.tags, topic.name].filter(Boolean).join(" ").toLowerCase()
                 };
             });
-            const { notes } = await this.#pageDetails(page, {
-                pattern: PATTERNS.reputation, toThreshold: tierThreshold, collectLocations: true
-            });
+            const { notes } = await this.#pageDetails(page, ReputationPageSheet.PARSE_OPTIONS);
             const bonus = locations.filter((l) => l.completed).length;
             const total = Math.clamp(state.points + bonus, REPUTATION.min, REPUTATION.max);
             const shown = isGM ? locations : locations.filter((l) => l.discovered);
@@ -792,7 +790,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             const page = journal.pages.get(topic.pageId);
             const state = this.data.victory.topics[topic.pageId] ?? { discovered: false, points: 0 };
             const max = topic.thresholds.at(-1) ?? 0;
-            const { groups: checks, notes } = await this.#pageDetails(page, { pattern: PATTERNS.victory });
+            const { groups: checks, notes } = await this.#pageDetails(page, VictoryPageSheet.PARSE_OPTIONS);
             const points = Math.min(state.points, max);
             const thresholdResults = await this.#thresholdResults(topic.results,
                 (r) => isReached(r.threshold, points), { discovered: state.discovered, page });
