@@ -1,7 +1,8 @@
-import { PATTERNS, REPUTATION, tierThreshold, parseChase } from "./utils.mjs";
+import { PATTERNS, REPUTATION, findTier, tierThreshold, parseChase } from "./utils.mjs";
 import { SubsystemPageSheet } from "./subsystem-sheets.mjs";
 import { parseInfiltration } from "./infiltration.mjs";
 import { parseComputer } from "./hacking.mjs";
+import { plainText } from "./location-filters.mjs";
 
 /* -------------------------------------------- */
 /*  Shared helpers                              */
@@ -196,12 +197,7 @@ function numericBuilder({ template, pattern, unit, withMax = false, groupDescrip
     };
 }
 
-const num = (v) => (v === "" || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v));
-const plainText = (html) => {
-    const template = document.createElement("template");
-    template.innerHTML = String(html ?? "");
-    return template.content.textContent.replace(/\s+/g, " ").trim();
-};
+export const num = (v) => (v === "" || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v));
 
 function checksFromLine(html) {
     const raw = restoreChecks(html);
@@ -735,7 +731,7 @@ export const BUILDERS = {
             const parsed = parseRaw(html, fallbackName, {
                 pattern: PATTERNS.reputation, toThreshold: tierThreshold, collectLocations: true
             });
-            const tierKey = (token) => REPUTATION.tiers.find((t) => t.key.toLowerCase() === token.toLowerCase())?.key ?? token;
+            const tierKey = (token) => findTier(token)?.key ?? token;
             return {
                 name: parsed.name,
                 headingLevel: headingLevel(html),

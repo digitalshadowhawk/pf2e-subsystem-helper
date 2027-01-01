@@ -1,8 +1,8 @@
 import { LANG, MODULE_ID } from "./constants.mjs";
-import { PATTERNS, CATEGORY_MAX, REPUTATION, kindOfModifier, reputationTier, tierThreshold, tierReached, parseChase, chaseDefaults, chaseRequired, chaseStatus, partyMembers, numericThreshold } from "./utils.mjs";
+import { PATTERNS, CATEGORY_MAX, REPUTATION, kindOfModifier, reputationTier, tierThreshold, tierReached, parseChase, chaseDefaults, chaseRequired, chaseStatus, partyMembers, numericThreshold, signed, isHeading, findTier } from "./utils.mjs";
 import { parseInfiltration, infiltrationDefaults, infiltrationStatus, currentDC, failThreshold, adjustForAwareness, dcBadge, thresholdLabel, initials } from "./infiltration.mjs";
 import { hackingDefaults, hackingStatus, parseComputer, reduceChecks } from "./hacking.mjs";
-import { applyModifiersToGroups, modifierSkills, skillsLabel } from "./modifiers.mjs";
+import { applyModifiersToGroups, modifierAmount, modifierSkills, skillsLabel } from "./modifiers.mjs";
 import { parseLocationMeta, withLocationKeys, hasLocationKey } from "./location-meta.mjs";
 import { findTagsPage, parseTagDefinitions, tagInfo } from "./tag-definitions.mjs";
 
@@ -21,7 +21,6 @@ export const SHEET_CLASSES = {
 };
 
 const pct = (n, max) => (max ? Math.clamp((n / max) * 100, 0, 100) : 0);
-const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
 
 export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
     /** @type {"research"|"influence"|"reputation"|"chases"|"infiltration"|"victory"|"hacking"} */
@@ -101,7 +100,7 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
         const template = document.createElement("template");
         template.innerHTML = html;
         const queue = [...template.content.children];
-        const firstHeading = queue.find((el) => /^H[1-6]$/.test(el.tagName));
+        const firstHeading = queue.find(isHeading);
 
         const thresholds = [];
         const groups = new Map();
@@ -162,7 +161,7 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
                 const inModifiers = !!kindOfModifier(sectionLabel());
                 const holdsContent = (line) => line.querySelector("a.inline-check") || kindOfModifier(leadInOf(line));
                 const unwrap = lines.some(holdsContent)
-                    || (inModifiers && lines.length > 0 && lines.every((line) => !/^H[1-6]$/.test(line.tagName)));
+                    || (inModifiers && lines.length > 0 && lines.every((line) => !isHeading(line)));
                 if (unwrap) {
                     const secret = { id: el.id, revealed: el.classList.contains("revealed") };
                     for (const line of lines) secretOf.set(line, secret);
@@ -181,7 +180,7 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
                 }
             }
 
-            const isHeading = /^H[1-6]$/.test(el.tagName);
+            const heading = isHeading(el);
             const isText = el.tagName === "P" || el.tagName === "LI";
             const text = el.textContent.trim();
             const bold = isText ? el.querySelector("strong, b") : null;
@@ -219,7 +218,7 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
                 continue;
             }
 
-            if (isHeading || (boldText && boldText === text)) {
+            if (heading || (boldText && boldText === text)) {
                 flushPending();
                 currentLabel = null;
                 pendingLabel = { el, text: text.replace(/[:.]$/, "") };
@@ -236,7 +235,7 @@ export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
                         body.querySelector("strong, b")?.remove();
                         plain = text.slice(boldText.length).trim();
                     }
-                    const amount = Number(plain.match(/\bby\s+(\d+)/i)?.[1] ?? 2);
+                    const amount = modifierAmount(plain);
                     modifiers.push({
                         key: `${kind}-${counts[kind]++}`, kind, html: body.innerHTML.trim(), amount,
                         skills: modifierSkills(plain), secret: secretOf.get(el) ?? null
@@ -436,7 +435,7 @@ export class ReputationPageSheet extends SubsystemPageSheet {
             locations,
             // Read top-down like Table 3-2: Revered first, Hunted last
             thresholds: [...parsed.thresholds].reverse().map((t) => {
-                const tier = REPUTATION.tiers.find((r) => r.key.toLowerCase() === t.token.toLowerCase());
+                const tier = findTier(t.token);
                 const name = tier?.key ?? t.token;
                 return {
                     ...t,

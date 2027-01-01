@@ -1,4 +1,6 @@
-import { adjustCheckHtml } from "./utils.mjs";
+import { adjustCheckHtml, signed } from "./utils.mjs";
+
+export const modifierAmount = (text) => Number(text.match(/\bby\s+(\d+)/i)?.[1] ?? 2);
 
 const SKILLS = [
     "acrobatics", "arcana", "athletics", "computers", "crafting", "deception", "diplomacy",
@@ -55,8 +57,6 @@ export function checkAdjustment(modifiers, html) {
 export const skillsLabel = (skills) => (skills ?? [])
     .map((s) => (s === "lore" ? "Any Lore" : s.split("-").map((w) => w.capitalize()).join(" ")))
     .join(", ");
-
-const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
 
 /**
  * @param {object[]} groups      Check groups: {label, checks: {html, label}[]}

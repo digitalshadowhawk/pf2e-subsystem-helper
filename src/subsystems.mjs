@@ -1,6 +1,6 @@
 import { MODULE_ID, LANG, SUBSYSTEMS } from "./constants.mjs";
 import { SubsystemData } from "./data.mjs";
-import { PATTERNS, REPUTATION, CHASE_TYPES, isReached, parseTopic, partyMembers, reputationTier, tierReached, tierThreshold, chaseDefaults, chaseRequired, chaseStatus, detectedPartySize, parseChase, hasComputers } from "./utils.mjs";
+import { PATTERNS, REPUTATION, CHASE_TYPES, isReached, parseTopic, partyMembers, reputationTier, tierReached, tierThreshold, chaseDefaults, chaseRequired, chaseStatus, detectedPartySize, parseChase, hasComputers, signed as signedLabel } from "./utils.mjs";
 import { parseReputationLocations } from "./parsers.mjs";
 import { applyModifiersToGroups, skillsLabel } from "./modifiers.mjs";
 import { SubsystemPageSheet, ResearchPageSheet, InfluencePageSheet, ReputationPageSheet, ChasePageSheet, InfiltrationPageSheet, VictoryPageSheet, HackingPageSheet, SHEET_CLASSES } from "./subsystem-sheets.mjs";
@@ -44,8 +44,6 @@ const sliderMarkers = (max, thresholds = []) => [...Array(max + 1).keys()].map((
     threshold: thresholds.includes(n),
     pos: max ? n / max : 0
 }));
-
-const signedLabel = (n) => (n > 0 ? `+${n}` : `${n}`);
 
 async function enrich(html, options) {
     return foundry.applications.ux.TextEditor.implementation.enrichHTML(html, options);

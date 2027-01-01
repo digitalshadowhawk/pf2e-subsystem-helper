@@ -9,7 +9,8 @@ export const CATEGORY_MAX = /\(?\s*max(?:imum)?\.?\s*(?:of\s+)?(\d+)(?:\s*points
 export const CHASE_TYPES = ["chaseDown", "runAway", "beatTheClock", "competitive"];
 const CHASE_POINTS = /^\s*(?:Chase Points?\s*:?\s*(\d+)|(\d+)\s+Chase Points?)\b/i;
 const OBSTACLE_LEVEL = /\s*\((\d+)(?:st|nd|rd|th)?\)\s*$/i;
-const HAS_CHECK = /@Check\[/i;
+export const HAS_CHECK = /@Check\[/i;
+export const isHeading = (el) => /^H[1-6]$/.test(el.tagName);
 
 export const REPUTATION = {
     min: -50,
@@ -26,10 +27,12 @@ export const REPUTATION = {
     ]
 };
 
+export const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
+
 export const kindOfModifier = (label) => /weakness/i.test(label) ? "weakness" : /resist/i.test(label) ? "resistance" : null;
 export const hasComputers = () => "computers" in (CONFIG.PF2E?.skills ?? {});
 
-const findTier = (name) => REPUTATION.tiers.find((t) => t.key.toLowerCase() === name.toLowerCase());
+export const findTier = (name) => REPUTATION.tiers.find((t) => t.key.toLowerCase() === name.toLowerCase());
 
 export function tierThreshold(name) {
     return findTier(name)?.marker ?? 0;
@@ -105,7 +108,7 @@ export function parseChase(html, fallbackName) {
     const template = document.createElement("template");
     template.innerHTML = html;
     const queue = [...template.content.children];
-    const firstHeading = queue.find((el) => /^H[1-6]$/.test(el.tagName));
+    const firstHeading = queue.find(isHeading);
 
     const intro = [];
     const obstacles = [];
@@ -115,7 +118,7 @@ export function parseChase(html, fallbackName) {
         const el = queue.shift();
         if (el === firstHeading) continue;
 
-        if (/^H[1-6]$/.test(el.tagName)) {
+        if (isHeading(el)) {
             const raw = el.textContent.trim();
             const level = raw.match(OBSTACLE_LEVEL);
             current = {

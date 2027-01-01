@@ -1,4 +1,4 @@
-import { adjustCheckHtml } from "./utils.mjs";
+import { HAS_CHECK, adjustCheckHtml, isHeading } from "./utils.mjs";
 import { LANG } from "./constants.mjs";
 
 /* ==========================================================================
@@ -22,7 +22,6 @@ const DC_STATISTICS = new Set([
     "society", "stealth", "survival", "thievery", "perception", "fortitude", "reflex", "will"
 ]);
 
-const HAS_CHECK = /@Check\[/i;
 const IP_TEXT = /^\s*(\d+)\s*(?:IP|Infiltration Points?)\b/i;
 const OUTCOMES = {
     "critical success": "criticalSuccess",
@@ -32,7 +31,6 @@ const OUTCOMES = {
 };
 
 const isCheck = (el) => !!el.querySelector("a.inline-check") || HAS_CHECK.test(el.textContent);
-const isHeading = (el) => /^H[1-6]$/.test(el.tagName);
 
 function leadIn(el) {
     const bold = el.querySelector("strong, b");

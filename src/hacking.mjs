@@ -1,15 +1,13 @@
 import { LANG } from "./constants.mjs";
-import { adjustCheckHtml } from "./utils.mjs";
+import { HAS_CHECK, adjustCheckHtml, isHeading } from "./utils.mjs";
 
 const PREFIX = `${LANG}.Hacking`;
 
-const HAS_CHECK = /@Check\[/i;
 const ACCESS_LINE = /\(?\s*(physical|remote)\s*[;,]\s*(\d+)\s+success(?:es)?\s*\)?/i;
 const FAILURES = /\(\s*(\d+)\s+failures?\s*(?:[;,]\s*([^)]*))?\)/i;
 const REDUCTION = /(?:DC\s*)?[\u2013\u2014\u2212-]\s*(\d+)\s*$/i;
 const MIN_DC = /min(?:imum)?\s+DC\s+(\d+)/i;
 
-const isHeading = (el) => /^H[1-6]$/.test(el.tagName);
 const textOf = (html) => String(html ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
 function leadIn(el) {

@@ -1,7 +1,7 @@
 import { LANG, MODULE_ID } from "./constants.mjs";
 import { SHEET_CLASSES } from "./subsystem-sheets.mjs";
-import { modifierSkills, skillsLabel } from "./modifiers.mjs";
-import { BUILDERS } from "./builders.mjs";
+import { modifierAmount, modifierSkills, skillsLabel } from "./modifiers.mjs";
+import { BUILDERS, num } from "./builders.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -21,8 +21,6 @@ function arrays(value) {
     return Object.fromEntries(keys.map((k) => [k, arrays(value[k])]));
 }
 
-const toNumber = (v) => (v === "" || v === null || v === undefined || Number.isNaN(Number(v)) ? null : Number(v));
-
 function skillChoices() {
     const choices = { perception: "PF2E.PerceptionLabel" };
     for (const [key, value] of Object.entries(CONFIG.PF2E?.skills ?? {})) {
@@ -39,7 +37,7 @@ function skillChoices() {
 
 function modifierPreview(kind, text) {
     const plain = String(text ?? "").replace(/<[^>]+>/g, " ");
-    const amount = Number(plain.match(/\bby\s+(\d+)/i)?.[1] ?? 2);
+    const amount = modifierAmount(plain);
     const skills = skillsLabel(modifierSkills(plain)) || _loc(`${LANG}.Builder.AllChecks`);
     const sign = kind === "weakness" ? "−" : "+";
     return `${skills} · DC ${sign}${amount}`;
@@ -205,13 +203,13 @@ export class PageBuilder extends HandlebarsApplicationMixin(ApplicationV2) {
     #normalize(model) {
         model.groups = (model.groups ?? []).map((g) => ({
             label: g.label ?? "",
-            max: toNumber(g.max),
+            max: num(g.max),
             description: g.description ?? "",
-            checks: (g.checks ?? []).map((c) => ({ ...c, dc: toNumber(c.dc) }))
+            checks: (g.checks ?? []).map((c) => ({ ...c, dc: num(c.dc) }))
         }));
         model.modifiers = model.modifiers ?? [];
         model.locations = model.locations ?? [];
-        model.thresholds = (model.thresholds ?? []).map((t) => ({ ...t, points: toNumber(t.points) }));
+        model.thresholds = (model.thresholds ?? []).map((t) => ({ ...t, points: num(t.points) }));
         this.definition.normalize?.(model);
         return model;
     }
