@@ -19,13 +19,11 @@ Hooks.once("ready", async () => {
     subsystems.manager = new Subsystems();
 })
 
-Hooks.on("updateJournalEntryPage", (page) => {
-    if (watchedJournals().includes(page.parent?.uuid)) subsystems.manager.render();
-});
-
-Hooks.on("createJournalEntryPage", (page) => {
-    if (watchedJournals().includes(page.parent?.uuid)) subsystems.manager.render();
-});
+for (const event of ["create", "update", "delete"]) {
+    Hooks.on(`${event}JournalEntryPage`, (page) => {
+        if (watchedJournals().includes(page.parent?.uuid)) subsystems.manager.render();
+    });
+}
 
 Hooks.on("createJournalEntryPage", (page, _options, userId) => {
     if (userId !== game.user.id || page.type !== "text") return;
@@ -35,8 +33,4 @@ Hooks.on("createJournalEntryPage", (page, _options, userId) => {
         if (key === "reputation" && isTagsPage(page)) continue;
         page.setFlag("core", "sheetClass", sheetClass);
     }
-});
-
-Hooks.on("deleteJournalEntryPage", (page) => {
-    if (watchedJournals().includes(page.parent?.uuid)) subsystems.manager.render();
 });
