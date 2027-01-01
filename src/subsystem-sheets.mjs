@@ -1,6 +1,6 @@
 import { LANG, MODULE_ID } from "./constants.mjs";
-import { PATTERNS, CATEGORY_MAX, REPUTATION, adjustCheckHtml, kindOfModifier, reputationTier, tierThreshold, tierReached, parseChase, chaseDefaults, chaseRequired, chaseStatus, partyMembers, numericThreshold } from "./utils.mjs";
-import { parseInfiltration, infiltrationDefaults, infiltrationStatus, currentDC, failThreshold } from "./infiltration.mjs";
+import { PATTERNS, CATEGORY_MAX, REPUTATION, kindOfModifier, reputationTier, tierThreshold, tierReached, parseChase, chaseDefaults, chaseRequired, chaseStatus, partyMembers, numericThreshold } from "./utils.mjs";
+import { parseInfiltration, infiltrationDefaults, infiltrationStatus, currentDC, failThreshold, adjustForAwareness, dcBadge, thresholdLabel, initials } from "./infiltration.mjs";
 import { hackingDefaults, hackingStatus, parseComputer, reduceChecks } from "./hacking.mjs";
 import { applyModifiersToGroups, modifierSkills, skillsLabel } from "./modifiers.mjs";
 import { parseLocationMeta, withLocationKeys, hasLocationKey } from "./location-meta.mjs";
@@ -567,14 +567,6 @@ export class ChasePageSheet extends SubsystemPageSheet {
 
 /* -------------------------------------------- */
 
-const INFILTRATION_STATISTICS = new Set([
-    "acrobatics", "arcana", "athletics", "computers", "crafting", "deception", "diplomacy",
-    "intimidation", "medicine", "nature", "occultism", "performance", "piloting", "religion",
-    "society", "stealth", "survival", "thievery", "perception", "fortitude", "reflex", "will"
-]);
-
-const initials = (name) => name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-
 export class InfiltrationPageSheet extends SubsystemPageSheet {
     static SUBSYSTEM = "infiltration";
     static BUILDABLE = true;
@@ -582,39 +574,6 @@ export class InfiltrationPageSheet extends SubsystemPageSheet {
     /** @override */
     _parse(html, fallbackName) {
         return parseInfiltration(html, fallbackName);
-    }
-
-    static #adjustForAwareness(html, { dc, skillDc }) {
-        if (!dc && !Object.values(skillDc).some(Boolean)) return html;
-        const template = document.createElement("template");
-        template.innerHTML = html;
-        for (const anchor of template.content.querySelectorAll("a.inline-check")) {
-            const slug = anchor.dataset.pf2Check?.toLowerCase()
-                ?? anchor.textContent.toLowerCase().match(/[a-z]+/g)?.find((w) => INFILTRATION_STATISTICS.has(w))
-                ?? "";
-            const delta = dc + (skillDc[slug] ?? 0);
-            if (delta) anchor.outerHTML = adjustCheckHtml(anchor.outerHTML, delta);
-        }
-        return template.innerHTML;
-    }
-
-    static #dcLabel({ dc, skillDc }, prefix) {
-        const parts = [];
-        if (dc) parts.push(game.i18n.format(`${prefix}.DcIncrease`, { dc }));
-        const bySize = {};
-        for (const [skill, n] of Object.entries(skillDc)) if (n) (bySize[n] ??= []).push(skill.capitalize());
-        for (const [n, skills] of Object.entries(bySize)) {
-            parts.push(`${skills.join(", ")} ${game.i18n.format(`${prefix}.DcIncrease`, { dc: Number(n) + dc })}`);
-        }
-        return parts.join(" · ");
-    }
-
-    static #thresholdLabel(t, prefix) {
-        if (t.html) return t.html;
-        if (t.fail) return _loc(`${prefix}.Threshold.Fail`);
-        return t.dc
-            ? game.i18n.format(`${prefix}.Threshold.DcComplication`, { dc: t.dc })
-            : _loc(`${prefix}.Threshold.Complication`);
     }
 
     /** @override */
@@ -626,7 +585,7 @@ export class InfiltrationPageSheet extends SubsystemPageSheet {
         const thresholds = parsed.thresholds;
         const fail = failThreshold(thresholds);
         const dcState = s ? currentDC(thresholds, s.ap) : { dc: 0, skillDc: {} };
-        const adjust = (html) => InfiltrationPageSheet.#adjustForAwareness(html, dcState);
+        const adjust = (html) => adjustForAwareness(html, dcState);
         const pcState = (id) => s?.pcs[id] ?? { objective: 0, ip: {}, cleared: [] };
 
         const objectives = parsed.objectives.map((o, i) => {
@@ -690,7 +649,7 @@ export class InfiltrationPageSheet extends SubsystemPageSheet {
 
         const awareness = thresholds.map((t) => ({
             ap: t.ap,
-            label: InfiltrationPageSheet.#thresholdLabel(t, prefix),
+            label: thresholdLabel(t),
             reached: !!s && s.ap >= t.ap,
             fail: t.fail
         }));
@@ -706,7 +665,7 @@ export class InfiltrationPageSheet extends SubsystemPageSheet {
                 marks: thresholds.map((t) => ({ pct: pct(t.ap, fail.ap), reached: s.ap >= t.ap, tooltip: `${t.ap} AP` })),
                 edge: s.edge,
                 roundLabel: game.i18n.format(`${prefix}.Round`, { round: s.round }),
-                dcLabel: InfiltrationPageSheet.#dcLabel(dcState, prefix)
+                dcLabel: dcBadge(dcState)
             };
         }
 

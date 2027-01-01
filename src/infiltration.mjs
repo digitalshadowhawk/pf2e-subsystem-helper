@@ -416,9 +416,9 @@ export function infiltrationStatus(infil, entry, partyIds) {
 /*  View building for the Subsystems window     */
 /* -------------------------------------------- */
 
-const initials = (name) => name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+export const initials = (name) => name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
-function thresholdLabel(t) {
+export function thresholdLabel(t) {
     if (t.html) return t.html;
     if (t.fail) return _loc(`${PREFIX}.Threshold.Fail`);
     return t.dc
@@ -426,7 +426,7 @@ function thresholdLabel(t) {
         : _loc(`${PREFIX}.Threshold.Complication`);
 }
 
-function dcBadge({ dc, skillDc }) {
+export function dcBadge({ dc, skillDc }) {
     const parts = [];
     if (dc) parts.push(game.i18n.format(`${PREFIX}.DcIncrease`, { dc }));
     const bySize = {};
@@ -435,6 +435,17 @@ function dcBadge({ dc, skillDc }) {
         parts.push(`${skills.join(", ")} ${game.i18n.format(`${PREFIX}.DcIncrease`, { dc: Number(n) + dc })}`);
     }
     return parts.join(" · ");
+}
+
+export function adjustForAwareness(html, dcState) {
+    if (!dcState.dc && !Object.values(dcState.skillDc).some(Boolean)) return html;
+    const template = document.createElement("template");
+    template.innerHTML = html;
+    for (const a of template.content.querySelectorAll("a.inline-check")) {
+        const delta = dcState.dc + (dcState.skillDc[checkStatistic(a)] ?? 0);
+        if (delta) a.outerHTML = adjustCheckHtml(a.outerHTML, delta);
+    }
+    return template.innerHTML;
 }
 
 /**
@@ -449,16 +460,7 @@ export function buildInfiltrationView(view, state, { party, selectedId }) {
     const fail = failThreshold(thresholds);
     const dcState = currentDC(thresholds, state.ap);
     const anyDc = dcState.dc || Object.values(dcState.skillDc).some(Boolean);
-    const adjustAll = (html) => {
-        if (!anyDc) return html;
-        const template = document.createElement("template");
-        template.innerHTML = html;
-        for (const a of template.content.querySelectorAll("a.inline-check")) {
-            const delta = dcState.dc + (dcState.skillDc[checkStatistic(a)] ?? 0);
-            if (delta) a.outerHTML = adjustCheckHtml(a.outerHTML, delta);
-        }
-        return template.innerHTML;
-    };
+    const adjustAll = (html) => adjustForAwareness(html, dcState);
     const count = view.objectives.length;
     const partyIds = party.map((a) => a.id);
     const status = infiltrationStatus(view, state, partyIds);
