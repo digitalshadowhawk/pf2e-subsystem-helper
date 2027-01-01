@@ -1077,8 +1077,8 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
     /*  Chase actions                               */
     /* -------------------------------------------- */
 
-    static #chaseAdvance(entry, count) {
-        entry.obstacle = Math.min(entry.obstacle + 1, count);
+    static #chaseAdvance(entry, count, delta = 1) {
+        entry.obstacle = Math.clamp(entry.obstacle + delta, 0, count);
         entry.points = 0;
         entry.revealedThrough = Math.max(entry.revealedThrough, Math.min(entry.obstacle, count - 1));
     }
@@ -1098,10 +1098,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
     static async #onChaseMove(event, target) {
         const { who, delta } = target.dataset;
         await this.#chaseUpdate(topicOf(target), (entry, count) => {
-            if (who === "party") {
-                entry.obstacle = Math.clamp(entry.obstacle + Number(delta), 0, count);
-                entry.points = 0;
-                entry.revealedThrough = Math.max(entry.revealedThrough, Math.min(entry.obstacle, count - 1));
+            if (who === "party") Subsystems.#chaseAdvance(entry, count, Number(delta));
             } else {
                 entry.opponent = Math.clamp(entry.opponent + Number(delta), 0, count);
             }
