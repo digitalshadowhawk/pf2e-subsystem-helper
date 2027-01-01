@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.7.2
+Fixes
+- threshold values written with a minus sign are now read the same way in journal sheets as in the Subsystems window
+
+Improvements
+- internal cleanup with no intended change in behaviour: removed unused code and duplicate CSS, and combined repeated logic across the Subsystems window, journal sheets, and page builder
+- GM-only actions in the Subsystems window are now checked in one place
+- journal sheets for Infiltration pages now use the same DC adjustment logic as the Subsystems window
+- simplified the saved data schema; existing tracker data is unaffected
+- updated development dependencies
+
 ## 1.7.1
 Fixes
 - hide Influence Thresholds from Journals when players have observer permissions
