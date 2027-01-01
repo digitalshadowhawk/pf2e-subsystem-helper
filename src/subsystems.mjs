@@ -1099,9 +1099,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
         const { who, delta } = target.dataset;
         await this.#chaseUpdate(topicOf(target), (entry, count) => {
             if (who === "party") Subsystems.#chaseAdvance(entry, count, Number(delta));
-            } else {
-                entry.opponent = Math.clamp(entry.opponent + Number(delta), 0, count);
-            }
+            else entry.opponent = Math.clamp(entry.opponent + Number(delta), 0, count);
         });
     }
 
