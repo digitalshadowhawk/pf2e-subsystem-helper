@@ -70,6 +70,8 @@ const pageLink = (page, name) => game.user.isGM && page
     ? page.toAnchor({ name }).outerHTML
     : foundry.utils.escapeHTML(name);
 
+const toggled = (list, value) => list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
+
 /* ==========================================================================
    Subsystems window
    ========================================================================== */
@@ -474,7 +476,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             const state = this.data.research.topics[topic.pageId] ?? { discovered: false, points: 0, categories: {} };
             const max = topic.thresholds.at(-1) ?? 0;
 
-            const details = await this.#pageDetails(page, ResearchPageSheet.PARSE_OPTIONS)
+            const details = await this.#pageDetails(page, ResearchPageSheet.PARSE_OPTIONS);
             const stored = state.categories ?? {};
             const checks = details.groups.map((g) => {
                 const sliderMax = g.max ?? max;
@@ -990,10 +992,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
     static async #onToggleModifier(event, target) {
         const key = target.dataset.key;
         await this.#updateTopic("influence", topicOf(target), (entry) => {
-            const active = new Set(entry.active ?? []);
-            if (active.has(key)) active.delete(key);
-            else active.add(key);
-            entry.active = [...active];
+            entry.active = toggled(entry.active ?? [], key);
         });
     }
 
@@ -1002,10 +1001,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
         const threshold = Number(target.dataset.threshold);
         if (!Number.isFinite(threshold)) return;
         await this.#updateTopic("influence", topicOf(target), (entry) => {
-            const revealed = new Set(entry.revealed ?? []);
-            if (revealed.has(threshold)) revealed.delete(threshold);
-            else revealed.add(threshold);
-            entry.revealed = [...revealed].sort((a, b) => a - b);
+            entry.revealed = toggled(entry.revealed ?? [], threshold).sort((a, b) => a - b);
         });
     }
 
@@ -1226,9 +1222,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
     static async #onInfilOpportunity(event, target) {
         const key = target.dataset.key;
         await this.#infilUpdate(topicOf(target), (entry) => {
-            entry.opportunities = entry.opportunities.includes(key)
-                ? entry.opportunities.filter((k) => k !== key)
-                : [...entry.opportunities, key];
+            entry.opportunities = toggled(entry.opportunities, key);
         });
     }
 
