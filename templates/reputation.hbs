@@ -2,9 +2,9 @@
     data-tab="{{tab.id}}">
     {{#if @root.isGM}}
     <select name="reputation.journal">
-        {{selectOptions journalChoices selected=reputationJournal blank="— Select a reputation journal —"}}
+        {{selectOptions journalChoices selected=journal blank="— Select a reputation journal —"}}
     </select>
-    {{#if reputationJournal}}
+    {{#if journal}}
     <button type="button" class="new-page" data-action="newPage" data-subsystem="reputation">
         <i class="fa-solid fa-pen-ruler"></i> {{localize "PF2E-SUBSYSTEM-HELPER.Builder.NewPage"}}
     </button>

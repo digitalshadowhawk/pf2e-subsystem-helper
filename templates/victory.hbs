@@ -2,9 +2,9 @@
     data-tab="{{tab.id}}">
     {{#if @root.isGM}}
     <select name="victory.journal">
-        {{selectOptions journalChoices selected=victoryJournal blank="— Select a victory point journal —"}}
+        {{selectOptions journalChoices selected=journal blank="— Select a victory point journal —"}}
     </select>
-    {{#if victoryJournal}}<button type="button" class="new-page" data-action="newPage" data-subsystem="victory">
+    {{#if journal}}<button type="button" class="new-page" data-action="newPage" data-subsystem="victory">
         <i class="fa-solid fa-pen-ruler"></i> {{localize "PF2E-SUBSYSTEM-HELPER.Builder.NewPage"}}
     </button>
     {{/if}}

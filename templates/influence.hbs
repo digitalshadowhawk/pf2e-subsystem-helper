@@ -2,9 +2,9 @@
     data-tab="{{tab.id}}">
     {{#if @root.isGM}}
     <select name="influence.journal">
-        {{selectOptions journalChoices selected=influenceJournal blank="— Select an influence journal —"}}
+        {{selectOptions journalChoices selected=journal blank="— Select an influence journal —"}}
     </select>
-    {{#if influenceJournal}}
+    {{#if journal}}
     <button type="button" class="new-page" data-action="newPage" data-subsystem="influence">
         <i class="fa-solid fa-pen-ruler"></i> {{localize "PF2E-SUBSYSTEM-HELPER.Builder.NewPage"}}
     </button>

@@ -335,14 +335,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
             tabs: this._prepareTabs("subsystems"),
             rootId: this.id,
             isGM: game.user.isGM,
-            journalChoices: Object.fromEntries(game.journal.map((j) => [j.uuid, j.name])),
-            journal: this.data.research.journal,
-            influenceJournal: this.data.influence.journal,
-            reputationJournal: this.data.reputation.journal,
-            chasesJournal: this.data.chases.journal,
-            infiltrationJournal: this.data.infiltration.journal,
-            victoryJournal: this.data.victory.journal,
-            hackingJournal: this.data.hacking.journal
+            journalChoices: Object.fromEntries(game.journal.map((j) => [j.uuid, j.name]))
         });
         return context;
     }
@@ -372,6 +365,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
     async _preparePartContext(partId, context) {
         const partContext = await super._preparePartContext(partId, context);
         if (partId in partContext.tabs) partContext.tab = partContext.tabs[partId];
+        partContext.journal = this.data[partId]?.journal;
         switch (partId) {
             case "research": await this.#prepareResearchContext(partContext); break;
             case "influence": await this.#prepareInfluenceContext(partContext); break;
