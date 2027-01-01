@@ -66,6 +66,10 @@ const confirmReset = (prefix) => foundry.applications.api.DialogV2.confirm({
     content: `<p>${_loc(`${prefix}.ResetConfirm`)}</p>`
 });
 
+const pageLink = (page, name) => game.user.isGM && page
+    ? page.toAnchor({ name }).outerHTML
+    : foundry.utils.escapeHTML(name);
+
 /* ==========================================================================
    Subsystems window
    ========================================================================== */
@@ -489,8 +493,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
                 ...visibilityControl(state.discovered, prefix),
                 points: total,
                 max,
-                pageLink: isGM
-                    ? page.toAnchor({ name: topic.name }).outerHTML : foundry.utils.escapeHTML(topic.name),
+                pageLink: pageLink(page, topic.name),
                 toChatTooltip: _loc(`${prefix}.ToChat`),
                 checksTooltip: _loc(`${prefix}.Checks`),
                 checks,
@@ -517,9 +520,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
                 ...visibilityControl(topic.discovered, prefix),
                 points,
                 max,
-                pageLink: isGM && topic.page
-                    ? topic.page.toAnchor({ name: topic.name }).outerHTML
-                    : foundry.utils.escapeHTML(topic.name),
+                pageLink: pageLink(topic.page, topic.name),
                 readOnlyTooltip: _loc(`${bastionPrefix}.ReadOnly`),
                 toChatTooltip: _loc(`${prefix}.ToChat`),
                 checksTooltip: _loc(`${prefix}.Checks`),
@@ -580,9 +581,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
                 max,
                 storedMax: state.max,
                 defaultMax,
-                pageLink: isGM
-                    ? page.toAnchor({ name: topic.name }).outerHTML
-                    : foundry.utils.escapeHTML(topic.name),
+                pageLink: pageLink(page, topic.name),
                 toChatTooltip: _loc(`${prefix}.Topic.ToChat`),
                 checksTooltip: _loc(`${prefix}.Topic.Checks`),
                 checks,
@@ -652,9 +651,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
                 max: REPUTATION.max,
                 tierKey: tier.toLowerCase(),
                 tierLabel: _loc(`${prefix}.Tier.${tier}`),
-                pageLink: isGM
-                    ? page.toAnchor({ name: topic.name }).outerHTML
-                    : foundry.utils.escapeHTML(topic.name),
+                pageLink: pageLink(page, topic.name),
                 toChatTooltip: _loc(`${prefix}.Topic.ToChat`),
                 locationsTooltip: _loc(`${prefix}.Topic.Locations`),
                 locations: shown,
@@ -816,9 +813,7 @@ export class Subsystems extends HandlebarsApplicationMixin(ApplicationV2) {
                 ...visibilityControl(state.discovered, `${prefix}.Topic`, "eye"),
                 points,
                 max,
-                pageLink: isGM
-                    ? page.toAnchor({ name: topic.name }).outerHTML
-                    : foundry.utils.escapeHTML(topic.name),
+                pageLink: pageLink(page, topic.name),
                 toChatTooltip: _loc(`${prefix}.Topic.ToChat`),
                 checksTooltip: _loc(`${prefix}.Topic.Checks`),
                 checks,
