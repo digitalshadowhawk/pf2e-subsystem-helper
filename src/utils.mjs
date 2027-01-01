@@ -51,7 +51,7 @@ export function isReached(threshold, value) {
     return threshold >= 0 ? value >= threshold : value <= threshold;
 }
 
-const numericThreshold = (token) => Number(token.replace("−", "-"));
+export const numericThreshold = (token) => Number(token.replace("−", "-"));
 
 export function parseTopic(page, pattern, toThreshold = numericThreshold) {
     const template = document.createElement("template");

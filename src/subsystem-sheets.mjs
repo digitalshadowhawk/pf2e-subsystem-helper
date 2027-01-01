@@ -1,5 +1,5 @@
 import { LANG, MODULE_ID } from "./constants.mjs";
-import { PATTERNS, CATEGORY_MAX, REPUTATION, adjustCheckHtml, kindOfModifier, reputationTier, tierThreshold, tierReached, parseChase, chaseDefaults, chaseRequired, chaseStatus, partyMembers } from "./utils.mjs";
+import { PATTERNS, CATEGORY_MAX, REPUTATION, adjustCheckHtml, kindOfModifier, reputationTier, tierThreshold, tierReached, parseChase, chaseDefaults, chaseRequired, chaseStatus, partyMembers, numericThreshold } from "./utils.mjs";
 import { parseInfiltration, infiltrationDefaults, infiltrationStatus, currentDC, failThreshold } from "./infiltration.mjs";
 import { hackingDefaults, hackingStatus, parseComputer, reduceChecks } from "./hacking.mjs";
 import { applyModifiersToGroups, modifierSkills, skillsLabel } from "./modifiers.mjs";
@@ -22,7 +22,6 @@ export const SHEET_CLASSES = {
 
 const pct = (n, max) => (max ? Math.clamp((n / max) * 100, 0, 100) : 0);
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
-const numericThreshold = (token) => Number(token.replace("-", "-"));
 
 export class SubsystemPageSheet extends JournalEntryPageProseMirrorSheet {
     /** @type {"research"|"influence"|"reputation"|"chases"|"infiltration"|"victory"|"hacking"} */
